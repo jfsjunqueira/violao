@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data: blob:; img-src 'self' data: blob:; media-src blob:; connect-src 'self' blob: data:; frame-src blob: chrome-extension:; object-src blob:">
+<title>Violão</title>
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<aside id="lateral">
+  <header>
+    <h1>Violão</h1>
+    <input id="busca" type="search" placeholder="Buscar música ou artista" aria-label="Buscar música ou artista">
+    <div class="linha">
+      <select id="ordem" aria-label="Ordenar por">
+        <option value="nome">Por nome</option><option value="artista">Por artista</option>
+        <option value="dificuldade">Mais fáceis antes</option><option value="recentes">Tocadas há pouco</option>
+      </select>
+      <button id="novaPasta">Nova pasta</button>
+    </div>
+  </header>
+  <nav id="biblioteca" aria-label="Suas músicas"></nav>
+  <section id="painelFaixas" hidden>
+    <h2>Instrumentos</h2>
+    <div id="faixas"></div>
+  </section>
+  <footer>
+    <button id="abrir">Abrir arquivo…</button>
+    <button id="atualizar">Atualizar</button>
+    <button id="pasta">Trocar pasta</button>
+  </footer>
+</aside>
+<main>
+  <div id="topo">
+    <button id="alternaLateral" class="icone" title="Mostrar ou esconder as músicas (Ctrl+B)" aria-label="Mostrar ou esconder as músicas" aria-controls="lateral">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="2.5" y="3.5" width="15" height="13" rx="2"/><path d="M7.5 3.5v13"/></svg></button>
+    <div id="nomes"><strong id="titulo"></strong><span id="sub"></span></div>
+    <button id="guardar" hidden>Guardar na biblioteca</button>
+    <span id="nivelTopo" class="nivel" hidden></span>
+    <span id="estudo"></span>
+    <button id="abrirAfinador" title="Afinar o violão (Ctrl+T)">Afinador</button>
+    <button id="tema" class="icone" title="Tema claro ou escuro" aria-label="Tema claro ou escuro">
+      <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="10" cy="10" r="6.5"/><path d="M10 3.5a6.5 6.5 0 0 1 0 13z" fill="currentColor"/></svg></button>
+  </div>
+  <div id="vazio" class="vista">
+    <p><b>Escolha uma música ao lado</b> ou arraste um arquivo para cá.</p>
+    <p>Abre Guitar Pro (.gp3, .gp4, .gp5, .gpx, .gp), MusicXML, PDF, texto e áudio.</p>
+  </div>
+  <div id="vistaTab" class="vista" hidden><div id="tab"></div></div>
+  <iframe id="vistaPdf" class="vista" title="PDF" hidden></iframe>
+  <div id="vistaTexto" class="vista" hidden><textarea id="texto" spellcheck="false" aria-label="Texto"></textarea></div>
+  <div id="vistaAudio" class="vista" hidden><audio id="audio" controls></audio></div>
+  <div id="aviso" role="status" hidden></div>
+
+  <section id="pratica" aria-label="Modo prática" hidden>
+    <div>
+      <span id="pOnde"></span>
+      <strong id="pAlvo"></strong>
+      <span id="pRecado" role="status"></span>
+    </div>
+    <div class="grupo">
+      <button id="pVoltar">Voltar uma</button>
+      <button id="pOuvir">Ouvir a nota</button>
+      <button id="pPular">Pular</button>
+    </div>
+    <div class="grupo">
+      <label>Microfone <select id="pMic"></select></label>
+      <meter id="pNivel" min="0" max="1" aria-label="Volume captado"></meter>
+    </div>
+  </section>
+  <div id="controles" hidden>
+    <div class="grupo">
+      <button id="tocar" class="principal" title="Espaço" disabled>Carregando…</button>
+      <button id="parar" title="Voltar ao começo">Parar</button>
+      <button id="praticar" title="A música espera você acertar cada nota" disabled>Praticar</button>
+      <output id="tempo">0:00 / 0:00</output>
+    </div>
+    <div class="grupo">
+      <label>Velocidade <input id="vel" type="range" min="25" max="125" step="5" value="100"><output id="velTxt">100%</output></label>
+    </div>
+    <div class="grupo" title="Você também pode arrastar o mouse sobre a tablatura para escolher o trecho">
+      <label>Compassos <input id="de" type="number" min="1"></label>
+      <label>a <input id="ate" type="number" min="1"></label>
+      <button id="limpar">Música toda</button>
+      <label><input id="loop" type="checkbox"> Repetir</label>
+      <label title="Aumenta 5% a cada repetição, até 100%"><input id="acelerar" type="checkbox"> Acelerar aos poucos</label>
+    </div>
+    <div class="grupo">
+      <label><input id="metro" type="checkbox"> Metrônomo</label>
+      <label><input id="contagem" type="checkbox"> Contagem antes</label>
+    </div>
+    <div class="grupo">
+      <label>Mostrar <select id="perfil"><option value="Tab">Só tablatura</option><option value="ScoreTab">Tablatura e partitura</option></select></label>
+      <label>Tamanho <input id="zoom" type="range" min="70" max="180" step="10" value="110"></label>
+      <label>Volume <input id="volume" type="range" min="0" max="100" value="100"></label>
+    </div>
+  </div>
+  <div id="controlesTexto" class="barra" hidden><button id="salvar" class="principal">Salvar</button><span id="estadoTexto"></span></div>
+</main>
+<div id="menu" role="menu" hidden></div>
+<dialog id="dialogo"><form method="dialog"><h2></h2><div class="campos"></div><div class="acoes"><button value="" formnovalidate>Cancelar</button><button class="principal" value="ok"></button></div></form></dialog>
+<dialog id="afinador" aria-labelledby="aNome">
+  <div class="aTopo"><h2 id="aNome">Afinador</h2><button id="aFechar">Fechar</button></div>
+  <div id="aNota">–</div>
+  <div id="aEscala" aria-hidden="true"><i id="aFaixa"></i><i id="aPonteiro" hidden></i></div>
+  <p id="aRecado"></p>
+  <div id="aCordas" role="group" aria-label="Cordas"></div>
+  <div class="grupo"><button id="aAuto" aria-pressed="true">Detectar a corda</button><button id="aOuvir">Ouvir a nota</button></div>
+  <div class="aOpcoes">
+    <label>Afinação <select id="aAfinacao"></select></label>
+    <label>Microfone <select id="aMic"></select></label>
+    <meter id="aNivel" min="0" max="1" aria-label="Volume captado"></meter>
+  </div>
+</dialog>
+<script src="/alphatab/alphaTab.min.js"></script>
+<script src="app.js"></script>
+<script src="ouvido.js"></script>
+<script src="pratica.js"></script>
+<script src="altura.js"></script>
+<script src="afinador.js"></script>
+<script src="dificuldade.js"></script>
+<script src="explorador.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+node_modules/
+pronto/
+
+# Músicas e dados pessoais não vão para o repositório
+*.gp
+*.gp3
+*.gp4
+*.gp5
+*.gpx
+*.mxl
+*.musicxml
+*.pdf
+*.mid
+biblioteca.json
