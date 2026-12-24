@@ -60,3 +60,7 @@ A pasta `ferramentas/` tem os scripts usados para gerar o ícone e converter alg
 - [alphaTab](https://alphatab.net), de Daniel Kuschny e colaboradores (MPL-2.0): leitura, desenho e reprodução das tablaturas.
 - [Spanish Classical Guitar](http://freepats.zenvoid.org/Guitar/acoustic-guitar.html), do projeto FreePats (CC0): som do violão.
 - [Electron](https://www.electronjs.org) (MIT).
+
+## Licença
+
+[0BSD](LICENSE): use, copie, modifique e distribua como quiser, até comercialmente, sem precisar dar crédito. Os componentes listados em Créditos continuam com as licenças deles.

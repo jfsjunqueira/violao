@@ -4,6 +4,7 @@
   "version": "0.0.1",
   "description": "Leitor e tocador de tablaturas",
   "main": "main.js",
+  "license": "0BSD",
   "private": true,
   "scripts": {
     "start": "electron .",
