@@ -1,7 +1,7 @@
 {
   "name": "violao",
   "productName": "Violao",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "Leitor e tocador de tablaturas",
   "main": "main.js",
   "license": "0BSD",
