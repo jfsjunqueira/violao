@@ -154,14 +154,16 @@ ipcMain.handle('biblioteca', async () => {
   if (mudou) await salvarDados();
   return { raiz, itens, dados };
 });
-const CAMPOS = { titulo: 'string', artista: 'string', favorita: 'boolean', vel: 'number', de: 'number', ate: 'number', segundos: 'number', ultima: 'number', dedos: 'object' };
+// dedos: nota -> dedo escolhido pelo usuário. aprendido: etapa do roteiro -> quando foi concluída
+const CAMPOS = { titulo: 'string', artista: 'string', favorita: 'boolean', vel: 'number', de: 'number', ate: 'number', segundos: 'number', ultima: 'number', dedos: 'object', aprendido: 'object' };
+const soNumeros = (o) => Object.fromEntries(Object.entries(o).filter(([k, v]) => k.length < 60 && Number.isFinite(v)).slice(0, 20000));
 ipcMain.handle('dados-musica', async (_e, rel, mudancas) => {
   caminhoNaRaiz(rel);
   const d = { ...(dados[rel] || {}) };
   for (const [k, v] of Object.entries(mudancas)) {
     if (!(k in CAMPOS)) continue;
     if (v === null || v === '' || v === false) delete d[k];
-    else if (typeof v === CAMPOS[k]) d[k] = typeof v === 'string' ? v.slice(0, 200) : v;
+    else if (typeof v === CAMPOS[k]) d[k] = typeof v === 'string' ? v.slice(0, 200) : typeof v === 'object' ? soNumeros(v) : v;
   }
   if (Object.keys(d).length) dados[rel] = d; else delete dados[rel];
   await salvarDados();

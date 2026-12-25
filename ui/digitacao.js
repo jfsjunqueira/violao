@@ -1,15 +1,24 @@
 /* Sugere a digitação da mão esquerda: entre todas as formas possíveis de cada momento,
    escolhe o caminho mais confortável pela música inteira (programação dinâmica). */
 const PESOS = {
-  mudar: 0.6, casa: 0.5, pressa: 0.5,             // trocar a mão de posição
-  d2: 0, d3: 0.1, d4: 0.35,                       // preferência por dedo
-  junta2: 1.1, junta3: 1.1, junta4: 1.1, longe4: 0.6, pest4: 0.6, // dedo uma casa antes do natural (o 4 aceita bem com o 1 longe ou em pestana)
-  abre: 1.3, abre1: 0.8, abre2: 4,                            // dedo uma casa depois do natural, e duas ou mais
-  pestana: 1.4, segue: 0.2, larga: 0.1,           // montar, manter e tamanho da pestana
-  cruza: 1.5,                                     // dedo maior em corda mais grave na mesma casa
-  pula: 0.9, guia: 0.6, volta: 0.3, troca: 1.2,   // dedo pula de corda, desliza na corda, repete a nota, ou troca nela
-  larga1: 2,                                      // soltar uma nota antes do tempo escrito
-  solta: 0.6,                                     // levantar um dedo que podia ficar onde estava
+  // trocar a mão de lugar: fixo, por casa, e quanto pesa a pressa
+  mudar: 0.6, casa: 0.5, pressa: 0.5,
+  // preferência entre os dedos
+  d3: 0.1, d4: 0.35,
+  // dedo uma casa antes do natural (o 4 aceita bem com o 1 longe ou em pestana)
+  junta2: 1.1, junta3: 1.1, junta4: 1.1, longe4: 0.6, pest4: 0.6,
+  // dedo uma casa depois do natural (o 1 recua com facilidade), e duas casas
+  abre: 1.3, abre1: 0.8, abre2: 4,
+  // pestana: montar, manter, e por corda coberta
+  pestana: 1.4, segue: 0.2, larga: 0.1,
+  // dedo maior em corda mais grave, na mesma casa
+  cruza: 1.5,
+  // o dedo pula de corda, desliza na mesma corda, repete a nota, ou é trocado por outro nela
+  pula: 0.9, guia: 0.6, volta: 0.3, troca: 1.2,
+  // soltar uma nota antes do tempo escrito, e levantar um dedo que podia ficar onde estava
+  larga1: 2, solta: 0.6,
+  // tocar uma passagem repetida com outros dedos
+  igual: 2.5,
 };
 
 // Agrupa o que começa junto e o que ainda está soando em cada momento. corda: 1 = mais aguda.
@@ -100,7 +109,7 @@ function formasDaMao(notas, soltas, juntas = false) { // juntas: o dedo 3 ou 4 p
 
 function custoForma(f, w) {
   let c = f.cruza * w.cruza + (f.pestana ? w.larga * f.pestana : 0);
-  const uso = [0, 0, w.d2, w.d3, w.d4], junta = [0, 1.5, w.junta2, w.junta3, w.junta4];
+  const uso = [0, 0, 0, w.d3, w.d4], junta = [0, 1.5, w.junta2, w.junta3, w.junta4];
   for (let d = 1; d <= 4; d++) if (f.casa[d]) {
     const v = f.desvio[d];
     c += uso[d];
@@ -150,8 +159,9 @@ function todasAsFormas(g, novas) {
   return formas;
 }
 
-/* fixos: Map(nota do alphaTab -> dedo) com as escolhas do arquivo e do usuário. */
-function resolverMao(momentos, { pesos = PESOS, fixos = new Map(), usarPestana = true } = {}) {
+/* fixos: Map(nota do alphaTab -> dedo) com as escolhas do arquivo e do usuário, que mandam.
+   preferidos: o mesmo, mas só desempata. */
+function resolverMao(momentos, { pesos = PESOS, fixos = new Map(), preferidos = new Map() } = {}) {
   let antes = null, tAntes = 0;
   const trilha = [];
   for (const g of momentos) {
@@ -167,14 +177,15 @@ function resolverMao(momentos, { pesos = PESOS, fixos = new Map(), usarPestana =
       for (const n of g.novas) { const d = fixos.get(n.nota); if (d && f.por[n.corda] !== d) imposto += 50; }
       for (const n of g.presas) { const d = fixos.get(n.nota); if (d && f.mantem.includes(n) && f.por[n.corda] !== d) imposto += 50; }
       c += imposto;
-      if (usarPestana && g.pestana && !(f.pestana && f.casa[1] === g.pestana) && g.formas.some((x) => x.pestana && x.casa[1] === g.pestana)) c += 6;
+      for (const n of novas) { const d = preferidos.get(n.nota); if (d && f.por[n.corda] !== d) c += pesos.igual; }
+      if (g.pestana && !(f.pestana && f.casa[1] === g.pestana) && g.formas.some((x) => x.pestana && x.casa[1] === g.pestana)) c += 6;
       estados.push({ f, c, imposto, de: null });
     }
     if (antes) {
       for (const e of estados) {
         let melhor = Infinity, de = null;
         for (const q of antes) {
-          if (q.c >= melhor + 3) continue;
+          if (q.c >= melhor + 3) break; // em ordem de custo: daqui em diante nenhum ganha
           let c = q.c + custoTroca(q.f, e.f, dt, pesos);
           // nota que continua presa não pode trocar de dedo
           for (const n of e.f.mantem) { const x = q.f.por[n.corda], y = e.f.por[n.corda]; if (x && y && x !== y) c += 8; }
@@ -183,11 +194,12 @@ function resolverMao(momentos, { pesos = PESOS, fixos = new Map(), usarPestana =
         e.c += melhor; e.de = de;
       }
     } else for (const e of estados) if (e.f.pestana) e.c += pesos.pestana;
+    estados.sort((a, b) => a.c - b.c);
     trilha.push([g, estados]);
     antes = estados; tAntes = g.t;
   }
   if (!antes) return momentos;
-  let e = antes.reduce((a, b) => (b.c < a.c ? b : a));
+  let e = antes[0];
   for (let i = trilha.length - 1; i >= 0; i--) {
     const g = trilha[i][0];
     g.forma = e.f;
@@ -196,58 +208,107 @@ function resolverMao(momentos, { pesos = PESOS, fixos = new Map(), usarPestana =
   }
   return momentos;
 }
+
+/* Em que passagem cada momento está: o mesmo código quer dizer as mesmas notas no mesmo contexto.
+   Vale o compasso inteiro ou, se ele não se repete, a nota entre as mesmas vizinhas. */
+function passagensDaMusica(momentos) {
+  const notas = momentos.map((g) => g.novas.map((n) => n.corda + '/' + n.casa).sort().join(' '));
+  const compassos = new Map(), vezes = new Map();
+  momentos.forEach((g, i) => compassos.set(g.compasso, (compassos.get(g.compasso) || '') + '|' + notas[i]));
+  for (const c of compassos.values()) vezes.set(c, (vezes.get(c) || 0) + 1);
+  let compasso = -1, primeiro = 0;
+  return momentos.map((g, i) => {
+    if (g.compasso !== compasso) { compasso = g.compasso; primeiro = i; }
+    const inteiro = compassos.get(compasso);
+    return vezes.get(inteiro) > 1 ? inteiro + '@' + (i - primeiro) : [i - 1, i, i + 1].map((k) => notas[k]).join('|');
+  });
+}
+
+/* Digita a música inteira. Uma passagem repetida deve usar sempre os mesmos dedos: depois de resolver
+   uma vez, cada repetição vota (um dedo do arquivo ou do usuário vale mais) e a música é resolvida de novo. */
+function digitar(momentos, { fixos = new Map(), ...opcoes } = {}) {
+  resolverMao(momentos, { ...opcoes, fixos });
+  const urnas = new Map(), preferidos = new Map();
+  passagensDaMusica(momentos).forEach((passagem, i) => {
+    const g = momentos[i];
+    if (!g.forma) return;
+    for (const n of g.novas) {
+      const dedo = fixos.get(n.nota) || g.forma.por[n.corda];
+      if (!dedo) continue;
+      const chave = passagem + '#' + n.corda;
+      if (!urnas.has(chave)) urnas.set(chave, { notas: [], votos: [0, 0, 0, 0, 0] });
+      const urna = urnas.get(chave);
+      urna.notas.push(n.nota);
+      urna.votos[dedo] += fixos.has(n.nota) ? 3 : 1;
+    }
+  });
+  for (const { notas, votos } of urnas.values()) {
+    if (notas.length > 1) for (const nota of notas) preferidos.set(nota, votos.indexOf(Math.max(...votos)));
+  }
+  return preferidos.size ? resolverMao(momentos, { ...opcoes, fixos, preferidos }) : momentos;
+}
+
 /* Junta momentos seguidos que cabem numa mesma posição da mão: cada dedo em um lugar só.
-   Posições iguais ganham o mesmo número, na ordem em que aparecem na música. Uma posição com
-   parte dos dedos de outra é a mesma mão ainda incompleta, e ganha o número da completa. */
+   Devolve cada vez que uma posição aparece: { de, ate, inicio } (momentos; inicio é o primeiro com dedo na corda),
+   dedos, soltas, pestana, lugar (casa do indicador) e numero. */
 function posicoesDaMao(momentos) {
   const lista = [];
-  let t = null;
+  let p = null;
   const cabe = (f, g) => {
+    // A mesma nota com outro dedo: a mão se mexeu
+    for (const x of p.dedos) if (x) for (const c of x.cordas) if (f.por[c] && f.casa[f.por[c]] === x.casa && p.dedos[f.por[c]] !== x) return false;
     for (let d = 1; d <= 4; d++) if (f.casa[d]) {
-      const x = t.dedos[d];
-      if (x && (x.casa !== f.casa[d] || (!x.cordas.has(f.corda[d]) && !(d === 1 && (t.pestana || f.pestana))))) return false;
-      for (let o = 1; o <= 4; o++) if (o !== d && t.dedos[o]) {
-        const dif = (f.casa[d] - t.dedos[o].casa) * Math.sign(d - o);
+      const x = p.dedos[d];
+      if (x && (x.casa !== f.casa[d] || (!x.cordas.has(f.corda[d]) && !(d === 1 && (p.pestana || f.pestana))))) return false;
+      for (let o = 1; o <= 4; o++) if (o !== d && p.dedos[o]) {
+        const dif = (f.casa[d] - p.dedos[o].casa) * Math.sign(d - o);
         if (dif < 0 || dif > Math.abs(d - o) + 1) return false;
       }
     }
-    const deitada = Math.max(t.pestana, f.pestana);
-    return !deitada || ![...t.soltas, ...g.novas.filter((n) => !n.casa).map((n) => n.corda)].some((c) => c < deitada);
+    const deitada = Math.max(p.pestana, f.pestana);
+    return !deitada || ![...p.soltas, ...g.novas.filter((n) => !n.casa).map((n) => n.corda)].some((c) => c < deitada);
   };
   momentos.forEach((g, i) => {
-    const f = g.forma;
+    const f = g.forma, montada = p?.inicio >= 0;
     // Corda solta embaixo da pestana: a mão já saiu, mesmo que o próximo dedo só chegue depois
-    const saiu = !f && t?.pestana && g.novas.some((n) => !n.casa && n.corda < t.pestana);
-    if (!t || (f && t.temForma && !cabe(f, g)) || (g.impossivel && t.temForma) || saiu) {
-      t = { de: i, ate: i, dedos: [], soltas: new Set(), pestana: 0, temForma: false };
-      lista.push(t);
+    const saiu = !f && p?.pestana && g.novas.some((n) => !n.casa && n.corda < p.pestana);
+    if (!p || saiu || (montada && (g.impossivel || (f && !cabe(f, g))))) {
+      lista.push((p = { de: i, ate: i, inicio: -1, dedos: [], soltas: new Set(), pestana: 0 }));
     }
-    t.ate = i; g.trecho = lista.length - 1;
-    for (const n of g.novas) if (!n.casa) t.soltas.add(n.corda);
+    p.ate = i;
+    g.posicao = lista.length - 1;
+    for (const n of g.novas) if (!n.casa) p.soltas.add(n.corda);
     if (!f) return;
-    if (!t.temForma) {
-      t.temForma = true; t.inicio = i;
+    if (p.inicio < 0) {
+      p.inicio = i;
       // Soltas tocadas antes de a pestana descer não fazem parte do desenho
-      for (const c of [...t.soltas]) if (c < f.pestana && c >= (f.meia || 1)) t.soltas.delete(c);
+      for (const c of [...p.soltas]) if (c < f.pestana && c >= (f.meia || 1)) p.soltas.delete(c);
     }
-    t.pestana = Math.max(t.pestana, f.pestana);
-    f.por.forEach((d, corda) => { if (d) (t.dedos[d] ??= { casa: f.casa[d], cordas: new Set() }).cordas.add(corda); });
+    p.pestana = Math.max(p.pestana, f.pestana);
+    f.por.forEach((d, corda) => { if (d) (p.dedos[d] ??= { casa: f.casa[d], cordas: new Set() }).cordas.add(corda); });
   });
-  for (const t of lista) {
-    t.lugar = t.dedos[1]?.casa || Math.max(1, Math.min(99, ...t.dedos.map((x, d) => (x ? x.casa - d + 1 : 99))));
-    t.pontos = t.dedos.flatMap((x, dedo) => (x ? [...x.cordas].map((corda) => ({ corda, casa: x.casa, dedo })) : []));
-    t.chaves = new Set(t.pontos.map((p) => `${p.dedo}@${p.corda}/${p.casa}`));
-    t.numero = 0;
+  for (const p of lista) {
+    p.pontos = p.dedos.flatMap((x, dedo) => [...x.cordas].map((corda) => ({ corda, casa: x.casa, dedo, chave: `${dedo}@${corda}/${x.casa}` })));
+    p.lugar = p.dedos[1]?.casa || Math.max(1, Math.min(...p.pontos.map((x) => x.casa - x.dedo + 1))); // sem o indicador, onde ele cairia
   }
-  const completas = [];
-  for (const t of lista.filter((x) => x.temForma).sort((a, b) => b.chaves.size - a.chaves.size)) {
-    t.completa = completas.find((c) => c.chaves.size === t.chaves.size ? !!c.pestana === !!t.pestana && [...t.chaves].every((k) => c.chaves.has(k))
-      : t.chaves.size > 1 && (!t.pestana || c.pestana >= t.pestana) && [...t.chaves].every((k) => c.chaves.has(k)));
-    if (!t.completa) completas.push((t.completa = t));
-  }
-  let numero = 0;
-  for (const t of lista) if (t.temForma) t.numero = t.completa.numero ||= ++numero;
-  lista.unicas = numero;
+  numerarPosicoes(lista);
   return lista;
 }
-if (typeof module !== 'undefined') module.exports = { PESOS, momentosDaMao, formasDaMao, resolverMao, posicoesDaMao };
+
+/* Posições iguais ganham o mesmo número, na ordem em que aparecem na música. Uma posição com parte
+   dos dedos de outra é a mesma mão ainda incompleta: ganha o número da completa. */
+function numerarPosicoes(lista) {
+  const completas = [];
+  const contem = (c, p) => p.pontos.every((x) => c.pontos.some((y) => y.chave === x.chave));
+  // Pestana em uma só: vale se o indicador já está no lugar, faltando deitar, e nenhuma corda solta seria abafada
+  const pestanaServe = (c, p) => !!c.pestana === !!p.pestana || (c.pestana && p.dedos[1] && ![...p.soltas].some((s) => s < c.pestana));
+  for (const p of lista.filter((x) => x.inicio >= 0).sort((a, b) => b.pontos.length - a.pontos.length || b.pestana - a.pestana)) {
+    p.completa = completas.find((c) => (p.pontos.length > 1 || c.pontos.length === 1) && contem(c, p) && pestanaServe(c, p));
+    if (!p.completa) completas.push((p.completa = p));
+  }
+  let numero = 0;
+  for (const p of lista) p.numero = 0;
+  for (const p of lista) if (p.completa) p.numero = p.completa.numero ||= ++numero;
+  lista.unicas = numero;
+}
+if (typeof module !== 'undefined') module.exports = { PESOS, momentosDaMao, formasDaMao, resolverMao, passagensDaMusica, digitar, posicoesDaMao };

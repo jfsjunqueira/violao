@@ -208,8 +208,9 @@ const mensagemDe = (e) => e.message.replace(/^Error invoking remote method '[^']
 async function tentar(f) {
   try { avisar(''); return await f(); } catch (e) { avisar(/EPERM|EBUSY|EACCES/.test(e.message) ? 'O Windows não deixou: há algum arquivo dessa pasta aberto em outro programa.' : mensagemDe(e)); }
 }
+async function mudarDados(rel, m) { bib.dados[rel] = await disco.dadosMusica(rel, m); }
 async function mudar(rel, m) {
-  bib.dados[rel] = await disco.dadosMusica(rel, m);
+  await mudarDados(rel, m);
   desenharLista();
 }
 function seguir({ de, para }) { // mantém a música aberta, as análises e as pastas fechadas depois de mover ou renomear
@@ -322,7 +323,7 @@ async function descarregar() {
   clearTimeout(timerEstado);
   const p = pendente;
   pendente = null;
-  if (p) bib.dados[p[0]] = await disco.dadosMusica(...p);
+  if (p) await mudarDados(...p);
   if (estudo.novos && estudo.rel === atual?.rel) await salvarEstudo();
 }
 
@@ -339,7 +340,7 @@ function mostrarEstudo() {
 }
 async function salvarEstudo() {
   estudo.novos = 0;
-  bib.dados[estudo.rel] = await disco.dadosMusica(estudo.rel, { segundos: estudo.segundos, ultima: Date.now() });
+  await mudarDados(estudo.rel, { segundos: estudo.segundos, ultima: Date.now() });
 }
 function fecharEstudo() {
   if (pendente) descarregar();
@@ -372,8 +373,9 @@ async function iniciarExplorador() {
     if (pref(id) !== null) $(id).value = pref(id);
     $(id).addEventListener('change', () => pref(id, $(id).value));
   }
-  mao.modo = $('verMao').value = ['nada', 'numeros', 'desenhos'].includes(pref('mao')) ? pref('mao') : 'numeros';
-  mao.ligada = mao.modo !== 'nada';
+  if (['nada', 'numeros', 'desenhos'].includes(pref('mao'))) mao.modo = pref('mao');
+  marcarModoDaMao();
+  verAba(pref('aba') === 'aprender' ? 'aprender' : 'musicas');
   $('alternaLateral').onclick = () => alternarLateral();
   $('tema').onclick = () => aplicarTema(document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro');
   $('ordem').onchange = () => { pref('ordem', $('ordem').value); desenharLista(); };

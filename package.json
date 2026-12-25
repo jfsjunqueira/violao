@@ -8,8 +8,9 @@
   "private": true,
   "scripts": {
     "start": "electron .",
+    "test": "node --test testes/*.test.mjs",
     "icone": "electron ferramentas/gerar-icone.js",
-    "gerar": "electron-packager . Violao --platform=win32 --arch=x64 --out=pronto --overwrite --icon=icone/violao.ico --ignore=^/pronto --ignore=^/ferramentas --ignore=^/docs"
+    "gerar": "electron-packager . Violao --platform=win32 --arch=x64 --out=pronto --overwrite --icon=icone/violao.ico --ignore=^/pronto --ignore=^/ferramentas --ignore=^/docs --ignore=^/testes"
   },
   "dependencies": {
     "@coderline/alphatab": "^1.9.0"
