@@ -61,7 +61,7 @@ test('posição sem o indicador e música vazia não quebram', () => {
   assert.deepEqual(problemas(musica('r.1 | r.1')), []);
 });
 test('arranjo de exemplo: nenhuma digitação impossível', () => {
-  const tex = fs.readFileSync(new URL('../ferramentas/mini-arranjo.alphatex', import.meta.url));
+  const tex = fs.readFileSync(new URL('./mini-arranjo.alphatex', import.meta.url));
   const momentos = momentosDaMao(abrirArquivo(tex).tracks[0].staves[0]);
   digitar(momentos);
   assert.ok(momentos.length > 10);
