@@ -1,14 +1,24 @@
 node_modules/
 pronto/
+*.log
 
 # Músicas e dados pessoais não vão para o repositório
+biblioteca.json
+biblioteca.json.*
 *.gp
 *.gp3
 *.gp4
 *.gp5
 *.gpx
+*.cap
+*.capx
 *.mxl
 *.musicxml
 *.pdf
 *.mid
-biblioteca.json
+*.midi
+*.mp3
+*.wav
+*.ogg
+*.m4a
+*.flac
