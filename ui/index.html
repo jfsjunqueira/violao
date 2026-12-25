@@ -10,25 +10,34 @@
 <aside id="lateral">
   <header>
     <h1>Violão</h1>
-    <input id="busca" type="search" placeholder="Buscar música ou artista" aria-label="Buscar música ou artista">
-    <div class="linha">
-      <select id="ordem" aria-label="Ordenar por">
-        <option value="nome">Por nome</option><option value="artista">Por artista</option>
-        <option value="dificuldade">Mais fáceis antes</option><option value="recentes">Tocadas há pouco</option>
-      </select>
-      <button id="novaPasta">Nova pasta</button>
+    <div class="abas" role="tablist" aria-label="Lateral">
+      <button id="abaMusicas" role="tab" aria-controls="musicas" aria-selected="true">Músicas</button>
+      <button id="abaAprender" role="tab" aria-controls="aprender" aria-selected="false">Aprender</button>
     </div>
   </header>
-  <nav id="biblioteca" aria-label="Suas músicas"></nav>
-  <section id="painelFaixas" hidden>
-    <h2>Instrumentos</h2>
-    <div id="faixas"></div>
-  </section>
-  <footer>
-    <button id="abrir">Abrir arquivo…</button>
-    <button id="atualizar">Atualizar</button>
-    <button id="pasta">Trocar pasta</button>
-  </footer>
+  <div id="musicas" role="tabpanel" aria-labelledby="abaMusicas">
+    <div class="filtros">
+      <input id="busca" type="search" placeholder="Buscar música ou artista" aria-label="Buscar música ou artista">
+      <div class="linha">
+        <select id="ordem" aria-label="Ordenar por">
+          <option value="nome">Por nome</option><option value="artista">Por artista</option>
+          <option value="dificuldade">Mais fáceis antes</option><option value="recentes">Tocadas há pouco</option>
+        </select>
+        <button id="novaPasta">Nova pasta</button>
+      </div>
+    </div>
+    <nav id="biblioteca" aria-label="Suas músicas"></nav>
+    <section id="painelFaixas" hidden>
+      <h2>Instrumentos</h2>
+      <div id="faixas"></div>
+    </section>
+    <footer>
+      <button id="abrir">Abrir arquivo…</button>
+      <button id="atualizar">Atualizar</button>
+      <button id="pasta">Trocar pasta</button>
+    </footer>
+  </div>
+  <div id="aprender" role="tabpanel" aria-labelledby="abaAprender" hidden></div>
 </aside>
 <main>
   <div id="topo">
@@ -52,21 +61,35 @@
   <div id="vistaAudio" class="vista" hidden><audio id="audio" controls></audio></div>
   <div id="aviso" role="status" hidden></div>
 
-  <section id="pratica" aria-label="Modo prática" hidden>
+  <section id="painel" aria-label="Mão esquerda" hidden>
+    <figure id="mAgora"><figcaption></figcaption><div></div></figure>
     <div>
-      <span id="pOnde"></span>
-      <strong id="pAlvo"></strong>
-      <span id="pRecado" role="status"></span>
+      <div id="mMeio">
+        <span id="mTexto"></span>
+        <div id="mPassos" class="grupo">
+          <button id="mAnterior" title="Seta para a esquerda">Anterior</button>
+          <button id="mProximo" title="Seta para a direita">Próxima</button>
+          <small>1 indicador, 2 médio, 3 anelar, 4 mínimo</small>
+        </div>
+      </div>
+      <div id="pratica" role="group" aria-label="Modo prática" hidden>
+        <div class="grupo"><span id="pOnde"></span><meter id="pNivel" min="0" max="1" aria-label="Volume captado"></meter><select id="pMic" aria-label="Microfone"></select></div>
+        <strong id="pAlvo"></strong>
+        <span id="pRecado" role="status"></span>
+        <div id="pBotoes" class="grupo">
+          <button id="pVoltar" title="Seta para a esquerda">Voltar</button>
+          <button id="pOuvir" title="Espaço">Ouvir</button>
+          <button id="pPular" title="Seta para a direita">Pular</button>
+          <button id="pSair" title="Esc">Sair</button>
+        </div>
+        <div id="pFim" class="grupo" hidden>
+          <button id="pProxima"></button>
+          <button id="pDeNovo">De novo</button>
+          <button id="pFimSair">Sair</button>
+        </div>
+      </div>
     </div>
-    <div class="grupo">
-      <button id="pVoltar">Voltar uma</button>
-      <button id="pOuvir">Ouvir a nota</button>
-      <button id="pPular">Pular</button>
-    </div>
-    <div class="grupo">
-      <label>Microfone <select id="pMic"></select></label>
-      <meter id="pNivel" min="0" max="1" aria-label="Volume captado"></meter>
-    </div>
+    <figure id="mDepois"><figcaption></figcaption><div></div></figure>
   </section>
   <div id="controles" hidden>
     <div class="grupo">
@@ -78,18 +101,22 @@
     <div class="grupo">
       <label>Velocidade <input id="vel" type="range" min="25" max="125" step="5" value="100"><output id="velTxt">100%</output></label>
     </div>
+    <div id="verMao" class="segmento" role="group" aria-label="Mão esquerda na tablatura">
+      <button value="nada" title="Só a tablatura">Tablatura</button><button value="numeros" title="Um número onde a mão muda de posição">Posições</button><button value="desenhos" title="O desenho da mão onde ela muda de posição">Desenhos</button>
+    </div>
     <div class="grupo" title="Você também pode arrastar o mouse sobre a tablatura para escolher o trecho">
-      <label>Compassos <input id="de" type="number" min="1"></label>
-      <label>a <input id="ate" type="number" min="1"></label>
-      <button id="limpar">Música toda</button>
+      <label>Compassos <input id="de" type="number" min="1" placeholder="1"></label>
+      <label>a <input id="ate" type="number" min="1" placeholder="fim"></label>
       <label><input id="loop" type="checkbox"> Repetir</label>
       <label title="Aumenta 5% a cada repetição, até 100%"><input id="acelerar" type="checkbox"> Acelerar aos poucos</label>
+      <button id="limpar">Música toda</button>
     </div>
     <div class="grupo">
       <label><input id="metro" type="checkbox"> Metrônomo</label>
-      <label><input id="contagem" type="checkbox"> Contagem antes</label>
+      <label title="Conta um compasso antes de começar"><input id="contagem" type="checkbox"> Contagem</label>
     </div>
-    <div class="grupo">
+    <button id="abrirAjustes" popovertarget="ajustes">Ajustes</button>
+    <div id="ajustes" popover>
       <label>Mostrar <select id="perfil"><option value="Tab">Só tablatura</option><option value="ScoreTab">Tablatura e partitura</option></select></label>
       <label>Tamanho <input id="zoom" type="range" min="70" max="180" step="10" value="110"></label>
       <label>Volume <input id="volume" type="range" min="0" max="100" value="100"></label>
@@ -97,6 +124,7 @@
   </div>
   <div id="controlesTexto" class="barra" hidden><button id="salvar" class="principal">Salvar</button><span id="estadoTexto"></span></div>
 </main>
+<div id="balao" role="tooltip" hidden><strong id="bNome"></strong><div id="bBraco"></div><span id="bComo"></span><small id="bOnde"></small></div>
 <div id="menu" role="menu" hidden></div>
 <dialog id="dialogo"><form method="dialog"><h2></h2><div class="campos"></div><div class="acoes"><button value="" formnovalidate>Cancelar</button><button class="principal" value="ok"></button></div></form></dialog>
 <dialog id="afinador" aria-labelledby="aNome">
@@ -119,6 +147,12 @@
 <script src="altura.js"></script>
 <script src="afinador.js"></script>
 <script src="dificuldade.js"></script>
+<script src="digitacao.js"></script>
+<script src="roteiro.js"></script>
+<script src="braco.js"></script>
+<script src="mao.js"></script>
+<script src="posicoes.js"></script>
+<script src="aprender.js"></script>
 <script src="explorador.js"></script>
 </body>
 </html>

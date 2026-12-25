@@ -9,9 +9,14 @@ let urlBlob = null;
 let textoSujo = false;
 let pedido = 0;         // evita que um arquivo lento sobrescreva outro aberto depois
 
-function avisar(msg) {
+let timerAviso = null;
+// bom: um recado, que some sozinho. Um problema fica na tela até a próxima ação
+function avisar(msg, bom = false) {
+  clearTimeout(timerAviso);
   $('aviso').textContent = msg;
   $('aviso').hidden = !msg;
+  $('aviso').classList.toggle('bom', bom);
+  if (msg && bom) timerAviso = setTimeout(() => avisar(''), 5000);
 }
 function mostrar(vista) {
   pararPratica();
@@ -19,6 +24,7 @@ function mostrar(vista) {
   $('controles').hidden = vista !== 'vistaTab';
   $('painelFaixas').hidden = vista !== 'vistaTab';
   $('controlesTexto').hidden = vista !== 'vistaTexto';
+  esquecerMusica();
 }
 const mmss = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -28,8 +34,8 @@ const mmss = (ms) => {
 /* ---------- Tablatura ---------- */
 function criarApi() {
   api = new alphaTab.AlphaTabApi($('tab'), {
-    core: { fontDirectory: '/alphatab/font/' },
-    display: { staveProfile: $('perfil').value, scale: $('zoom').value / 100 },
+    core: { fontDirectory: '/alphatab/font/', includeNoteBounds: true },
+    display: { staveProfile: $('perfil').value, scale: $('zoom').value / 100, resources: { barNumberColor: '#8a7d70' } },
     player: {
       playerMode: 'EnabledSynthesizer',
       soundFont: '/alphatab/soundfont/sonivox.sf2',
@@ -57,16 +63,19 @@ function criarApi() {
     } catch (e) { console.warn('Som do violão indisponível', e); }
   });
   api.playerReady.on(() => { $('tocar').disabled = $('praticar').disabled = false; $('tocar').textContent = 'Tocar'; });
-  api.playerStateChanged.on((e) => { tocando = e.state === 1; $('tocar').textContent = e.state === 1 ? 'Pausar' : 'Tocar'; });
+  api.playerStateChanged.on((e) => { tocando = e.state === 1; $('tocar').textContent = e.state === 1 ? 'Pausar' : 'Tocar'; mostrarMao(); });
+  api.playedBeatChanged.on(seguirBeat);
+  api.beatMouseDown.on(seguirBeat);
   api.playerPositionChanged.on((e) => { $('tempo').textContent = mmss(e.currentTime) + ' / ' + mmss(e.endTime); });
   api.playerFinished.on(() => {
+    fimDaVolta();
     if (!$('loop').checked || !$('acelerar').checked || +$('vel').value >= 100) return;
     $('vel').value = Math.min(100, +$('vel').value + 5);
     aplicarOpcoes();
     guardarEstado();
   });
   // O trecho salvo só pode ser marcado depois que a tablatura foi desenhada e o som preparado
-  api.postRenderFinished.on(() => { carga.desenho = true; restaurarTrecho(); });
+  api.postRenderFinished.on(() => { carga.desenho = true; atualizarMao(); restaurarTrecho(); });
   api.midiLoaded.on(() => { carga.som = true; restaurarTrecho(); });
   // Trecho escolhido arrastando o mouse na tablatura
   api.playbackRangeHighlightChanged.on((e) => {
@@ -127,6 +136,7 @@ function usarPerfil(faixa) {
   const p = temTab(faixa) ? $('perfil').value : 'Score';
   api.settings.display.staveProfile = alphaTab.StaveProfile[p];
   $('perfil').disabled = p === 'Score';
+  espacoDasPosicoes();
   api.updateSettings();
 }
 function aplicarOpcoes() {
@@ -203,6 +213,7 @@ function aplicarTrecho() {
     api.applyPlaybackRangeFromHighlight();
   }
   $('de').value = de; $('ate').value = ate;
+  irParaMomento(mao.momentos.findIndex((g) => g.compasso >= de - 1));
 }
 
 /* ---------- Abrir qualquer arquivo ---------- */
@@ -252,16 +263,7 @@ async function abrir(arq, bytesProntos) {
 
 /* ---------- Eventos ---------- */
 $('abrir').onclick = async () => { const a = await disco.abrirDialogo(); if (a) abrir(a); };
-const tocarOuPausar = () => {
-  if (!pratica.ativa) return api.playPause();
-  // Saindo da prática: encerra a nota avulsa de "Ouvir a nota", se houver, e toca a partir daqui
-  const tick = api.tickPosition;
-  pararPratica();
-  api.stop();
-  api.tickPosition = tick;
-  api.play();
-};
-$('tocar').onclick = tocarOuPausar;
+$('tocar').onclick = () => api.playPause();
 $('parar').onclick = () => { pararPratica(); api.stop(); };
 for (const id of ['vel', 'loop', 'metro', 'contagem', 'volume']) $(id).oninput = () => { aplicarOpcoes(); guardarEstado(); };
 $('acelerar').onchange = () => { if ($('acelerar').checked) { $('loop').checked = true; aplicarOpcoes(); } };
@@ -285,7 +287,7 @@ $('texto').oninput = () => { textoSujo = true; $('estadoTexto').textContent = 'A
 
 // Atalhos só valem com a tablatura aberta e sem ninguém digitando
 const teclaLivre = (e) => !$('vistaTab').hidden && !$('dialogo').open && !$('afinador').open && $('menu').hidden &&
-  !e.target.closest?.('textarea, select, input:not([type=checkbox]):not([type=range]), #lateral');
+  !e.target.closest?.('textarea, select, input:not([type=checkbox]):not([type=range]), #lateral, #pFim');
 addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === 'b') { e.preventDefault(); alternarLateral(); }
   if (e.ctrlKey && e.key.toLowerCase() === 't') { e.preventDefault(); abrirAfinador(); }
@@ -299,8 +301,9 @@ addEventListener('keydown', (e) => {
   if (e.ctrlKey && e.key.toLowerCase() === 'o') { e.preventDefault(); $('abrir').click(); }
   if (e.code === 'Space' && teclaLivre(e) && !$('tocar').disabled) {
     e.preventDefault();
-    if (!e.repeat) tocarOuPausar();
+    if (!e.repeat) (pratica.fim ? document.querySelector('#pFim .principal') : $(pratica.ativa ? 'pOuvir' : 'tocar')).click();
   }
+  if (e.key === 'Escape' && pratica.ativa && teclaLivre(e)) pararPratica();
 });
 // Impede que o espaço também acione o botão que estiver com foco
 addEventListener('keyup', (e) => { if (e.code === 'Space' && teclaLivre(e)) e.preventDefault(); });
