@@ -55,12 +55,14 @@ function juntarLinhas() {
   Object.assign(marcas, { faixa: null, quebras: null });
 }
 
-// Devolve falso se pediu um novo desenho da tablatura, com outras quebras de linha
-function desenharPosicoes() {
+function apagarMarcas() {
   document.querySelector('.camadaPosicoes')?.remove();
   $('balao').hidden = true;
-  marcas.botoes = [];
-  marcas.atual = null;
+  Object.assign(marcas, { botoes: [], atual: null });
+}
+// Devolve falso se pediu um novo desenho da tablatura, com outras quebras de linha
+function desenharPosicoes() {
+  apagarMarcas();
   if (mao.modo === 'nada' || !mao.pauta || !api.boundsLookup) return true;
   const desenhos = mao.modo === 'desenhos', { larg, alto } = medidas(), largura = $('tab').clientWidth;
   if (marcas.quebras && marcas.largura !== largura) { juntarLinhas(); api.render(); return false; }

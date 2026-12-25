@@ -34,6 +34,8 @@ function lerMusica() {
 function esquecerMusica() {
   Object.assign(mao, { pauta: undefined, momentos: [], posicoes: [] });
   Object.assign(aula, { pauta: undefined, roteiro: [], etapa: null });
+  document.querySelector('.camadaDedos')?.remove();
+  apagarMarcas();
   desenharAula();
   mostrarMao();
 }
