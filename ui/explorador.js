@@ -372,6 +372,8 @@ async function iniciarExplorador() {
     if (pref(id) !== null) $(id).value = pref(id);
     $(id).addEventListener('change', () => pref(id, $(id).value));
   }
+  mao.modo = $('verMao').value = ['nada', 'numeros', 'desenhos'].includes(pref('mao')) ? pref('mao') : 'numeros';
+  mao.ligada = mao.modo !== 'nada';
   $('alternaLateral').onclick = () => alternarLateral();
   $('tema').onclick = () => aplicarTema(document.documentElement.dataset.tema === 'escuro' ? 'claro' : 'escuro');
   $('ordem').onchange = () => { pref('ordem', $('ordem').value); desenharLista(); };

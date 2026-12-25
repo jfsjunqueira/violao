@@ -52,6 +52,19 @@
   <div id="vistaAudio" class="vista" hidden><audio id="audio" controls></audio></div>
   <div id="aviso" role="status" hidden></div>
 
+  <section id="mao" aria-label="Mão esquerda" hidden>
+    <figure><figcaption>Agora</figcaption><div id="mAgora"></div></figure>
+    <div id="mMeio">
+      <strong id="mOnde"></strong>
+      <span id="mTexto"></span>
+      <small id="mLegenda">Contorno: sugestão. Cheio: do arquivo ou escolhido por você. Clique em um dedo para trocar.</small>
+      <div class="grupo">
+        <span id="mPassos" class="grupo"><button id="mAnterior" title="Seta para a esquerda">Anterior</button><button id="mProximo" title="Seta para a direita">Próxima</button></span>
+        <button id="mDificeis" title="As mudanças que mais exigem da mão esquerda">Trocas difíceis…</button>
+      </div>
+    </div>
+    <figure id="mDepoisBloco"><figcaption>Depois</figcaption><div id="mDepois"></div></figure>
+  </section>
   <section id="pratica" aria-label="Modo prática" hidden>
     <div>
       <span id="pOnde"></span>
@@ -91,12 +104,14 @@
     </div>
     <div class="grupo">
       <label>Mostrar <select id="perfil"><option value="Tab">Só tablatura</option><option value="ScoreTab">Tablatura e partitura</option></select></label>
+      <label>Mão esquerda <select id="verMao"><option value="numeros">Números das posições</option><option value="desenhos">Desenhos na música</option><option value="nada">Esconder</option></select></label>
       <label>Tamanho <input id="zoom" type="range" min="70" max="180" step="10" value="110"></label>
       <label>Volume <input id="volume" type="range" min="0" max="100" value="100"></label>
     </div>
   </div>
   <div id="controlesTexto" class="barra" hidden><button id="salvar" class="principal">Salvar</button><span id="estadoTexto"></span></div>
 </main>
+<div id="balao" role="tooltip" hidden><strong id="bNome"></strong><div id="bBraco"></div><small id="bOnde"></small></div>
 <div id="menu" role="menu" hidden></div>
 <dialog id="dialogo"><form method="dialog"><h2></h2><div class="campos"></div><div class="acoes"><button value="" formnovalidate>Cancelar</button><button class="principal" value="ok"></button></div></form></dialog>
 <dialog id="afinador" aria-labelledby="aNome">
@@ -119,6 +134,8 @@
 <script src="altura.js"></script>
 <script src="afinador.js"></script>
 <script src="dificuldade.js"></script>
+<script src="digitacao.js"></script>
+<script src="mao.js"></script>
 <script src="explorador.js"></script>
 </body>
 </html>

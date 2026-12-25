@@ -19,6 +19,7 @@ function mostrar(vista) {
   $('controles').hidden = vista !== 'vistaTab';
   $('painelFaixas').hidden = vista !== 'vistaTab';
   $('controlesTexto').hidden = vista !== 'vistaTexto';
+  if (vista !== 'vistaTab') $('mao').hidden = true;
 }
 const mmss = (ms) => {
   const s = Math.max(0, Math.floor(ms / 1000));
@@ -28,7 +29,7 @@ const mmss = (ms) => {
 /* ---------- Tablatura ---------- */
 function criarApi() {
   api = new alphaTab.AlphaTabApi($('tab'), {
-    core: { fontDirectory: '/alphatab/font/' },
+    core: { fontDirectory: '/alphatab/font/', includeNoteBounds: true },
     display: { staveProfile: $('perfil').value, scale: $('zoom').value / 100 },
     player: {
       playerMode: 'EnabledSynthesizer',
@@ -57,7 +58,9 @@ function criarApi() {
     } catch (e) { console.warn('Som do violão indisponível', e); }
   });
   api.playerReady.on(() => { $('tocar').disabled = $('praticar').disabled = false; $('tocar').textContent = 'Tocar'; });
-  api.playerStateChanged.on((e) => { tocando = e.state === 1; $('tocar').textContent = e.state === 1 ? 'Pausar' : 'Tocar'; });
+  api.playerStateChanged.on((e) => { tocando = e.state === 1; $('tocar').textContent = e.state === 1 ? 'Pausar' : 'Tocar'; mostrarMao(); });
+  api.playedBeatChanged.on(seguirBeat);
+  api.beatMouseDown.on(seguirBeat);
   api.playerPositionChanged.on((e) => { $('tempo').textContent = mmss(e.currentTime) + ' / ' + mmss(e.endTime); });
   api.playerFinished.on(() => {
     if (!$('loop').checked || !$('acelerar').checked || +$('vel').value >= 100) return;
@@ -66,7 +69,7 @@ function criarApi() {
     guardarEstado();
   });
   // O trecho salvo só pode ser marcado depois que a tablatura foi desenhada e o som preparado
-  api.postRenderFinished.on(() => { carga.desenho = true; restaurarTrecho(); });
+  api.postRenderFinished.on(() => { carga.desenho = true; atualizarMao(); restaurarTrecho(); });
   api.midiLoaded.on(() => { carga.som = true; restaurarTrecho(); });
   // Trecho escolhido arrastando o mouse na tablatura
   api.playbackRangeHighlightChanged.on((e) => {
@@ -127,6 +130,7 @@ function usarPerfil(faixa) {
   const p = temTab(faixa) ? $('perfil').value : 'Score';
   api.settings.display.staveProfile = alphaTab.StaveProfile[p];
   $('perfil').disabled = p === 'Score';
+  espacoDasPosicoes();
   api.updateSettings();
 }
 function aplicarOpcoes() {
@@ -203,6 +207,7 @@ function aplicarTrecho() {
     api.applyPlaybackRangeFromHighlight();
   }
   $('de').value = de; $('ate').value = ate;
+  irParaMomento(mao.momentos.findIndex((g) => g.compasso >= de - 1));
 }
 
 /* ---------- Abrir qualquer arquivo ---------- */
@@ -269,6 +274,7 @@ $('de').onchange = $('ate').onchange = () => { aplicarTrecho(); guardarEstado();
 $('limpar').onclick = () => { limparTrecho(); guardarEstado(); };
 $('perfil').onchange = $('zoom').onchange = () => {
   api.settings.display.scale = $('zoom').value / 100;
+  mao.fileiras = 1;
   usarPerfil(api.tracks[0]);
   api.render();
 };

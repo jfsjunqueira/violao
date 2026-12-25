@@ -28,12 +28,17 @@ function montarPassos() {
   });
 }
 
+function dedoEmTexto(n) {
+  const g = mao.ligada && mao.momentos[mao.porTick.get(n.beat.absolutePlaybackStart)];
+  const x = g && g.novas.find((y) => y.nota === n), d = x && mexe(x) && dedoDe(g, x);
+  return d ? ', dedo ' + d : '';
+}
 function descrever(notas) {
   return [...notas].sort((a, b) => a.string - b.string).map((n) => {
     const total = n.beat.voice.bar.staff.tuning.length;
     if (!total) return nomeNota(n.realValue);
     const corda = total - n.string + 1;
-    return corda + 'ª corda ' + (n.isDead ? 'abafada' : n.fret === 0 ? 'solta' : 'casa ' + n.fret);
+    return corda + 'ª corda ' + (n.isDead ? 'abafada' : n.fret === 0 ? 'solta' : 'casa ' + n.fret + dedoEmTexto(n));
   }).join('  +  ');
 }
 function recado(txt, tipo = '') { $('pRecado').textContent = txt; $('pRecado').className = tipo; }
@@ -84,6 +89,7 @@ async function iniciarPratica() {
   Object.assign(pratica, { ativa: true, passos, i: 0, erros: 0, errouEste: false, ultimoAvanco: performance.now() });
   $('pratica').hidden = false;
   $('praticar').textContent = 'Sair da prática';
+  document.body.classList.add('praticando');
   recado('Abrindo o microfone…');
   try {
     await abrirMicrofone($('pMic').value);
@@ -100,6 +106,8 @@ function pararPratica() {
   fecharMicrofone();
   $('pratica').hidden = true;
   $('praticar').textContent = 'Praticar';
+  document.body.classList.remove('praticando');
+  mostrarMao();
 }
 function irPara(i) {
   const p = pratica.passos[i];
@@ -108,6 +116,8 @@ function irPara(i) {
   pratica.ouvido?.definir(p.alturas, p, performance.now());
   api.tickPosition = api.tickCache?.getBeatStart(p.beat) ?? p.tick;
   $('pAlvo').textContent = descrever(p.notas);
+  irParaMomento(mao.porTick.get(p.tick));
+  mostrarMao();
   $('pOnde').textContent = 'Compasso ' + p.compasso + ' · ' + (i + 1) + ' de ' + pratica.passos.length;
   recado('Sua vez');
 }

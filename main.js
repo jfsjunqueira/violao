@@ -154,7 +154,7 @@ ipcMain.handle('biblioteca', async () => {
   if (mudou) await salvarDados();
   return { raiz, itens, dados };
 });
-const CAMPOS = { titulo: 'string', artista: 'string', favorita: 'boolean', vel: 'number', de: 'number', ate: 'number', segundos: 'number', ultima: 'number' };
+const CAMPOS = { titulo: 'string', artista: 'string', favorita: 'boolean', vel: 'number', de: 'number', ate: 'number', segundos: 'number', ultima: 'number', dedos: 'object' };
 ipcMain.handle('dados-musica', async (_e, rel, mudancas) => {
   caminhoNaRaiz(rel);
   const d = { ...(dados[rel] || {}) };

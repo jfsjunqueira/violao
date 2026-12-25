@@ -135,3 +135,50 @@ output { font-variant-numeric:tabular-nums; white-space:nowrap; }
 .aOpcoes label { display:flex; align-items:center; gap:6px; }
 #aMic { max-width:150px; } #aNivel { width:60px; }
 @media (prefers-reduced-motion:reduce) { #aPonteiro { transition:none; } }
+
+/* Mão esquerda. Cheio = dedo do arquivo ou seu; contorno = sugestão do programa */
+.camadaDedos { position:absolute; inset:0; pointer-events:none; z-index:1; }
+.camadaDedos i { position:absolute; transform:translate(0,-45%); font:700 calc(10.5px*var(--esc))/1 "Segoe UI",sans-serif; color:var(--destaque); }
+.camadaDedos i.arquivo, .camadaDedos i.sua { text-decoration:underline; text-underline-offset:1px; }
+#mao { display:grid; grid-template-columns:auto minmax(0,1fr) auto; gap:20px; align-items:center; padding:8px 24px; border-top:1px solid var(--linha); background:var(--papel); }
+#mao figure { margin:0; }
+#mao figcaption { color:var(--suave); font-size:12px; padding-left:30px; }
+#mao svg { height:124px; display:block; }
+#mDepoisBloco { opacity:.75; }
+#mMeio { display:grid; gap:4px; justify-items:start; }
+#mOnde { font-size:16px; }
+#mTexto { min-height:1.45em; }
+#mLegenda { color:var(--suave); font-size:12px; }
+#mMeio .grupo { flex-wrap:wrap; }
+:is(#mao,#balao,.camadaPosicoes) .traste { stroke:var(--linha); stroke-width:1.5; } :is(#mao,#balao,.camadaPosicoes) .pestanaBraco { stroke:var(--tinta); stroke-width:4; }
+:is(#mao,#balao,.camadaPosicoes) .corda { stroke:var(--suave); opacity:.6; }
+:is(#mao,#balao,.camadaPosicoes) .numCasa { font-size:11px; fill:var(--suave); text-anchor:middle; }
+:is(#mao,#balao,.camadaPosicoes) .pestana { fill:var(--destaque); opacity:.25; }
+:is(#mao,#balao,.camadaPosicoes) .solta { fill:none; stroke:var(--suave); stroke-width:1.5; } :is(#mao,#balao,.camadaPosicoes) .solta.agora { stroke:var(--destaque); stroke-width:2.5; }
+:is(#mao,#balao,.camadaPosicoes) .ponto circle { fill:var(--papel); stroke:var(--destaque); stroke-width:2; }
+:is(#mao,#balao,.camadaPosicoes) .ponto text { font-size:12px; font-weight:700; text-anchor:middle; fill:var(--destaque); }
+:is(#mao,#balao,.camadaPosicoes) .ponto.arquivo circle, :is(#mao,#balao,.camadaPosicoes) .ponto.sua circle { fill:var(--destaque); } :is(#mao,#balao,.camadaPosicoes) .ponto.arquivo text, :is(#mao,#balao,.camadaPosicoes) .ponto.sua text { fill:var(--papel); }
+:is(#mao,#balao,.camadaPosicoes) .ponto.presa circle, :is(#mao,#balao,.camadaPosicoes) .ponto.trecho circle { fill:var(--fundo); stroke:var(--suave); stroke-width:1.2; }
+:is(#mao,#balao,.camadaPosicoes) .ponto.presa text, :is(#mao,#balao,.camadaPosicoes) .ponto.trecho text { fill:var(--suave); }
+:is(#mao,#balao,.camadaPosicoes) .ponto[role=button] { cursor:pointer; } :is(#mao,#balao,.camadaPosicoes) .ponto:focus-visible circle { stroke-width:4; } :is(#mao,#balao,.camadaPosicoes) .ponto { outline:none; }
+.praticando #controles > .grupo:nth-child(n+2):nth-child(-n+4) { display:none; }
+.praticando #mDificeis { display:none; }
+@media (max-height:700px) { .praticando #controles > .grupo:nth-child(5), .praticando #pratica > .grupo:last-child, .praticando #pOnde { display:none; } .praticando #controles, .praticando #pratica { padding-block:6px; } #mLegenda { display:none; } #mao svg { height:92px; } #mTexto { min-height:0; } }
+@media (max-width:1050px) { #mDepoisBloco { display:none; } }
+
+/* Posições numeradas em cima da tablatura */
+.camadaPosicoes { position:absolute; inset:0; pointer-events:none; z-index:1001; }
+.camadaPosicoes button { position:absolute; pointer-events:auto; scroll-margin:12px 0 140px; }
+.camadaPosicoes .numero { min-width:22px; height:20px; padding:0 5px; border-radius:10px; font-size:12px; line-height:18px; border-color:var(--suave); }
+.camadaPosicoes .desenho { width:93px; height:94px; padding:1px 0 0; display:grid; justify-items:center; align-content:start; border-radius:6px; line-height:1.2; font-size:13px; }
+.camadaPosicoes .atual { background:var(--botao); border-color:var(--botao); color:#fff; }
+.camadaPosicoes .desenho.atual { background:var(--papel); color:var(--destaque); border-color:var(--destaque); box-shadow:0 0 0 2px var(--destaque); }
+.camadaPosicoes .fios { position:absolute; inset:0; width:100%; height:100%; }
+.fios path { fill:none; stroke:var(--suave); stroke-width:1.3; stroke-dasharray:2 3; }
+.camadaPosicoes svg { display:block; } #balao svg { display:block; width:100%; height:auto; }
+.mini .pestana { opacity:.5 !important; }
+.mini .ponto text { font-size:9px !important; } .mini .numCasa { font-size:9px !important; }
+#balao { position:fixed; z-index:3000; pointer-events:none; width:310px; display:grid; gap:4px; padding:12px; background:var(--papel); border:1px solid var(--linha); border-radius:8px; box-shadow:0 8px 24px #0005; }
+#balao small { color:var(--suave); }
+:is(#mao,#balao,.camadaPosicoes) .ponto.posicao circle { fill:var(--tinta); stroke:var(--tinta); } :is(#mao,#balao,.camadaPosicoes) .ponto.posicao text { fill:var(--papel); }
+:is(#mao,#balao,.camadaPosicoes) .ponto.falta circle { fill:var(--papel); stroke:var(--suave); stroke-width:1.5; stroke-dasharray:3 2; } :is(#mao,#balao,.camadaPosicoes) .ponto.falta text { fill:var(--suave); }

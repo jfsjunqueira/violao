@@ -11,9 +11,12 @@ Programa de Windows para abrir, ouvir e estudar tablaturas de violão. Gratuito,
 - **Abre** Guitar Pro (`.gp3`, `.gp4`, `.gp5`, `.gpx`, `.gp`), MusicXML, PDF, texto e áudio.
 - **Toca** a tablatura com som de violão gravado de verdade, com controle de velocidade, metrônomo, repetição de trecho e aceleração gradual.
 - **Modo prática:** ouve você pelo microfone e só avança quando a nota certa é tocada.
+- **Mão esquerda:** sugere os dedos e divide a música em posições numeradas. Passe o mouse no número para ver a mão no braço, ou abra os desenhos na própria música, no ponto exato de cada troca. Clique em um dedo do painel para corrigir.
 - **Afinador** com detecção automática da corda e afinações alternativas.
 - **Biblioteca** com pastas, busca, favoritas, tempo de estudo e **dificuldade calculada** a partir da própria tablatura.
 - Tema claro e escuro.
+
+![Posições da mão esquerda](docs/posicoes.png)
 
 ![Afinador](docs/afinador.png)
 
@@ -32,6 +35,7 @@ O programa não vem com músicas. Clique em **Trocar pasta** e escolha a pasta o
 |---|---|
 | Espaço | Tocar ou pausar |
 | `+` / `-` | Mudar a velocidade |
+| `←` / `→` | Andar nota por nota (parado) |
 | `Ctrl+B` | Mostrar ou esconder a lista |
 | `Ctrl+F` | Buscar |
 | `Ctrl+T` | Afinador |
@@ -41,6 +45,7 @@ O programa não vem com músicas. Clique em **Trocar pasta** e escolha a pasta o
 
 - No modo prática, notas soltas e pares são reconhecidos bem melhor do que acordes cheios.
 - A dificuldade é uma estimativa. Ela não percebe digitação incômoda nem suingue.
+- A digitação é uma sugestão. Nas peças que já vinham com dedos escritos, ela coincide em cerca de 3 de cada 4 notas. Dedos do arquivo e os seus têm prioridade.
 - Só foi testado no Windows 11.
 
 ## Rodar pelo código
